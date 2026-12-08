@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+
 import { ChatDemo } from '@/components/chat-demo';
 import { Icon } from '@/components/icon';
 import { AppWindow, Phone, PickScreen } from '@/components/mocks';
@@ -5,6 +7,8 @@ import { Reveal } from '@/components/reveal';
 import { Button, ClosingCta, Heading, MoreLink, Tile } from '@/components/section';
 import { AI_FEATURES } from '@/lib/ai-features';
 import { SITE } from '@/lib/site';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const HOME_AI = ['unbilled', 'why', 'receiving', 'cutoff', 'recall', 'counts'];
 

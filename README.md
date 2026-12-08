@@ -44,7 +44,19 @@ bun run start      # serve out/ on :3005
 - Every AI claim keeps the product's rule: **AI proposes, a person confirms.**
 - Don't claim certifications (SOC 2, ISO 27001) until they are held.
 
+## Address and redirects
+
+The one canonical address is **https://optivawms.com**. Every other host redirects there permanently, keeping the path and query:
+
+| Visitor goes to | Gets |
+| --- | --- |
+| `optivawms.co.uk/…`, `www.optivawms.co.uk/…`, `www.optivawms.com/…` | `301` → `https://optivawms.com/…` |
+
+- **`deploy/Caddyfile`** does it: serves `out/` on optivawms.com, 301s the other three hosts, and gets HTTPS certificates for all four automatically. Run `caddy run --config deploy/Caddyfile` from the repo root after `bun run build` (`SITE_ROOT` overrides the `out` folder).
+- **DNS:** point all four names at the server running Caddy (A/AAAA records; ALIAS or CNAME for the `www.` names).
+- **Belt and braces:** every page carries `<link rel="canonical">` on optivawms.com, the sitemap and robots.txt list only optivawms.com, and `layout.tsx` sends a visitor on any redirect host to the same path on .com before the page paints (in case the site is ever served there without the 301).
+
 ## Before launch
 
-- Set the real domain in `SITE.url` and the real sales inbox in `SITE.contactEmail` (both placeholders today).
+- Confirm the sales inbox `hello@optivawms.com` exists (`SITE.contactEmail`).
 - The demo form opens the visitor's mail app (static site); point it at a form endpoint if one is wanted.

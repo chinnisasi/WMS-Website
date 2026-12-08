@@ -6,6 +6,7 @@ import { Reveal } from '@/components/reveal';
 import { ClosingCta } from '@/components/section';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/platform/' },
   title: 'Platform',
   description: 'Receiving, putaway, inventory, picking, packing, shipping, returns, work orders, recalls and compliance — one warehouse system from the dock door to the carrier.',
 };

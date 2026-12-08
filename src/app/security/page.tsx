@@ -6,6 +6,7 @@ import { Reveal } from '@/components/reveal';
 import { ClosingCta } from '@/components/section';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/security/' },
   title: 'Security & privacy',
   description: 'Client data separated in the database, a tamper-evident ledger, regional hosting in London, the US and Mumbai, and privacy tools for UK GDPR, US state privacy laws and India’s DPDP Act.',
 };

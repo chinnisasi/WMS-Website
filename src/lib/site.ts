@@ -8,9 +8,13 @@ export const SITE = {
   tagline: 'The warehouse that thinks with you.',
   description:
     'Warehouse management software with AI at its core. Receive, store, pick, pack and ship — then ask your warehouse anything. Built for 3PLs and brands in the UK, the US and India.',
-  // Replace with the real sales inbox before launch.
-  contactEmail: 'hello@optivawms.example',
-  url: 'https://optivawms.example',
+  // The sales inbox — confirm it exists before launch.
+  contactEmail: 'hello@optivawms.com',
+  // The one canonical address. optivawms.co.uk and the www. hosts redirect
+  // here (deploy/Caddyfile does it with a 301; layout.tsx has a fallback).
+  url: 'https://optivawms.com',
+  host: 'optivawms.com',
+  redirectHosts: ['optivawms.co.uk', 'www.optivawms.co.uk', 'www.optivawms.com'],
 } as const;
 
 export const NAV = [

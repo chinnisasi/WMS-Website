@@ -26,9 +26,24 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
 };
 
+// A fallback only: the real redirect is a 301 at the web server
+// (deploy/Caddyfile). If a page is ever served on another host, send the
+// visitor to the same path on the canonical address before anything paints.
+const canonicalHost = `
+(function () {
+  var hosts = ${JSON.stringify(SITE.redirectHosts)};
+  if (hosts.indexOf(location.hostname) !== -1) {
+    location.replace('${SITE.url}' + location.pathname + location.search + location.hash);
+  }
+})();
+`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={GeistSans.variable}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: canonicalHost }} />
+      </head>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:shadow">
           Skip to content

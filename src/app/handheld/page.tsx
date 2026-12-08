@@ -7,6 +7,7 @@ import { Reveal } from '@/components/reveal';
 import { Button, ClosingCta } from '@/components/section';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/handheld/' },
   title: 'Handheld',
   description: 'The handheld app for the warehouse floor: scan-verified tasks, works offline without losing a scan, reads paperwork with the camera, and speaks English and Spanish.',
 };

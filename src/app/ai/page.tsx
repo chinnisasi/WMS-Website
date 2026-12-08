@@ -9,6 +9,7 @@ import { AI_FEATURES } from '@/lib/ai-features';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/ai/' },
   title: `AI — ${SITE.assistant}`,
   description: `${SITE.assistant} answers questions about your warehouse in plain words, finds unbilled work, explains every number, reads receiving paperwork and warns before a cutoff is missed. AI proposes; a person confirms.`,
 };

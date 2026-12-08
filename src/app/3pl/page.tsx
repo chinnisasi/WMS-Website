@@ -5,6 +5,7 @@ import { Reveal } from '@/components/reveal';
 import { ClosingCta } from '@/components/section';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/3pl/' },
   title: 'For 3PLs',
   description: 'Run many clients on one floor: client stock kept apart, rate cards, metered billing, client invoices, a self-service portal with its own AI assistant — in the UK, the US and India.',
 };

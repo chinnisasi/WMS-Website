@@ -4,6 +4,7 @@ import { ContactForm } from '@/components/contact-form';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/contact/' },
   title: 'Book a demo',
   description: `See ${SITE.name} and ${SITE.assistant} with your own SKUs, clients and questions in a 30-minute demo.`,
 };
