@@ -51,7 +51,7 @@ export default function ThreePlPage() {
     <>
       <PageHero
         eyebrow="For 3PLs"
-        title="Many clients. One floor. Every penny billed."
+        title="Built for the way 3PLs work."
         lead="Keep each brand’s stock, orders and data apart, bill them precisely for what you did, and give them a portal they’ll actually use."
       />
       <ChapterBar
