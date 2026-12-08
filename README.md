@@ -1,6 +1,6 @@
-# WMS Website
+# OptivaWMS Website
 
-The marketing website for the WMS warehouse management software and its AI assistant, ChatWMS.
+The marketing website for OptivaWMS, the warehouse management software, and its AI assistant, ChatWMS.
 
 A fully static Next.js site (App Router, `output: 'export'`) styled with Tailwind CSS 4 and the Geist typeface — the same stack and visual language as the product (`wms-fe`). `bun run build` writes plain HTML, CSS and JS to `out/`, which any static host can serve (S3 + CloudFront, Netlify, GitHub Pages, nginx).
 
