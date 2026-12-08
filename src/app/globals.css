@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+
+/*
+ * The website's design layer — the same visual language as the product
+ * (wms-fe globals.css, ui-r1b): Apple neutrals, one link blue, generous
+ * whitespace, large tight headlines. The site adds exactly one flourish the
+ * product does not have: the AI gradient, used only on AI words and the AI
+ * glow, so that "AI" reads as the headline of the page.
+ */
+
+@theme {
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+
+  --color-ink: #1d1d1f;
+  --color-ink-2: #6e6e73;
+  --color-ink-3: #86868b;
+  --color-canvas: #f5f5f7;
+  --color-paper: #fbfbfd;
+  --color-line: #d2d2d7;
+  --color-link: #0066cc;
+  --color-link-dark: #2997ff;
+  --color-night: #000000;
+  --color-night-2: #161617;
+  --color-night-3: #1d1d1f;
+  --color-ok: #16794c;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+}
+
+::selection {
+  background: rgba(0, 102, 204, 0.18);
+}
+
+/* The AI gradient — words and glow only. */
+.ai-text {
+  background: linear-gradient(90deg, #2997ff 0%, #7d5cff 35%, #e0569b 70%, #ff8a3d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ai-glow {
+  position: relative;
+  isolation: isolate;
+}
+.ai-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle, 0deg), #2997ff, #7d5cff, #e0569b, #ff8a3d, #2997ff);
+  filter: blur(18px);
+  opacity: 0.55;
+  animation: ai-spin 8s linear infinite;
+}
+.ai-ring {
+  position: relative;
+  isolation: isolate;
+}
+.ai-ring::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle, 0deg), #2997ff, #7d5cff, #e0569b, #ff8a3d, #2997ff);
+  animation: ai-spin 8s linear infinite;
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ai-spin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* Scroll reveal (src/components/reveal.tsx). */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .ai-glow::before,
+  .ai-ring::before,
+  .marquee,
+  .rise,
+  .caret {
+    animation: none;
+  }
+}

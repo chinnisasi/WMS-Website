@@ -1,0 +1,35 @@
+{
+  "name": "wms-website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Marketing website for the WMS warehouse management software — static Next.js export",
+  "engines": { "bun": ">=1.4" },
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "preinstall": "node -e \"if (!/^bun\\//.test(process.env.npm_config_user_agent || '')) { console.error('This repo uses bun only — run bun install (never npm/yarn/pnpm).'); process.exit(1); }\"",
+    "dev": "next dev -p 3005",
+    "build": "next build",
+    "start": "bunx serve out -l ${PORT:-3005}",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "geist": "1.7.2",
+    "next": "16.3.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.30.0",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "26.5.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "bun-types": "1.4.2",
+    "eslint": "9.30.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.70.0"
+  }
+}
