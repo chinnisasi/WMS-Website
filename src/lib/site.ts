@@ -4,7 +4,7 @@
  */
 export const SITE = {
   name: 'OptivaWMS',
-  assistant: 'ChatWMS',
+  assistant: 'OptivaWMS',
   tagline: 'The warehouse that thinks with you.',
   description:
     'Warehouse management software with AI at its core. Receive, store, pick, pack and ship — then ask your warehouse anything. Built for 3PLs and brands in the UK, the US and India.',

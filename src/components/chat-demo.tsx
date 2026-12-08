@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { SITE } from '@/lib/site';
 
 /**
- * A scripted ChatWMS conversation that plays itself: the question types in,
+ * A scripted assistant conversation that plays itself: the question types in,
  * the working steps tick, the answer streams, a card draws, follow-ups appear.
  * Three scenes loop while the demo is on screen. Reduced-motion users see each
  * scene complete, advanced by the scene pills.
