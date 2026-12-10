@@ -2,14 +2,16 @@
   "name": "wms-website",
   "version": "0.1.0",
   "private": true,
-  "description": "Marketing website for the WMS warehouse management software — static Next.js export",
-  "engines": { "bun": ">=1.4" },
+  "description": "Marketing website for OptivaWMS — Next.js on Vercel",
+  "engines": {
+    "bun": ">=1.4"
+  },
   "packageManager": "bun@1.4.2",
   "scripts": {
     "preinstall": "node -e \"if (!/^bun\\//.test(process.env.npm_config_user_agent || '')) { console.error('This repo uses bun only — run bun install (never npm/yarn/pnpm).'); process.exit(1); }\"",
     "dev": "next dev -p 3005",
     "build": "next build",
-    "start": "bunx serve out -l ${PORT:-3005}",
+    "start": "next start -p ${PORT:-3005}",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -17,7 +19,8 @@
     "geist": "1.7.2",
     "next": "16.3.4",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "resend": "6.43.1"
   },
   "devDependencies": {
     "@eslint/js": "9.30.0",

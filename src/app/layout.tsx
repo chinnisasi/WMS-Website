@@ -26,8 +26,8 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
 };
 
-// A fallback only: the real redirect is a 301 at the web server
-// (deploy/Caddyfile). If a page is ever served on another host, send the
+// A fallback only: the real redirect is a 301 from Vercel (next.config.ts
+// redirects and the project's domain settings). If a page is ever served on another host, send the
 // visitor to the same path on the canonical address before anything paints.
 const canonicalHost = `
 (function () {
