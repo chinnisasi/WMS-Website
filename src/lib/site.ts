@@ -11,7 +11,7 @@ export const SITE = {
   // The sales inbox — confirm it exists before launch.
   contactEmail: 'hello@optivawms.com',
   // The one canonical address. optivawms.co.uk and the www. hosts redirect
-  // here (deploy/Caddyfile does it with a 301; layout.tsx has a fallback).
+  // here (next.config.ts redirects with a 301; layout.tsx has a fallback).
   url: 'https://optivawms.com',
   host: 'optivawms.com',
   redirectHosts: ['optivawms.co.uk', 'www.optivawms.co.uk', 'www.optivawms.com'],
