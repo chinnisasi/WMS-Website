@@ -27,7 +27,7 @@ const COLUMNS = [
       { href: '/3pl/#clients', label: 'Clients & brands' },
       { href: '/3pl/#billing', label: 'Billing' },
       { href: '/3pl/#portal', label: 'Client portal' },
-      { href: '/3pl/#global', label: 'UK, US & India' },
+      { href: '/3pl/#global', label: 'Global' },
     ],
   },
   {
@@ -68,7 +68,6 @@ export function Footer() {
           <p>
             Copyright © {new Date().getFullYear()} {SITE.name}. All rights reserved.
           </p>
-          <p>United Kingdom · United States · India</p>
         </div>
       </div>
     </footer>

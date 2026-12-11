@@ -222,37 +222,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ───────────── Global ───────────── */}
-      <section className="bg-white py-28 sm:py-36">
-        <div className="mx-auto max-w-[1024px] px-6">
-          <Heading
-            eyebrow="Global by design"
-            title="Run warehouses in the UK, the US and India."
-            lead="Each warehouse keeps its own clock, currency, address format and tax rules. Each account’s data stays in its own region."
-          />
-          <div className="mt-16 grid gap-4 sm:grid-cols-3">
-            {[
-              { flag: '🇬🇧', c: 'United Kingdom', lines: ['Pounds sterling', 'VAT invoices, Making Tax Digital export', 'Royal Mail, DPD, Evri', 'Hosted in London'] },
-              { flag: '🇺🇸', c: 'United States', lines: ['US dollars', 'State sales tax, EDI 940 / 945 / 856', 'UPS, FedEx, USPS', 'Hosted in the US'] },
-              { flag: '🇮🇳', c: 'India', lines: ['Rupees', 'GST invoices, e-way bills, e-invoicing', 'Delhivery, Blue Dart, Ecom Express', 'Hosted in Mumbai'] },
-            ].map((r, i) => (
-              <Reveal key={r.c} delay={i * 80} className="rounded-[28px] bg-canvas p-8">
-                <div className="text-[40px] leading-none">{r.flag}</div>
-                <h3 className="mt-5 text-[24px] font-semibold tracking-tight">{r.c}</h3>
-                <ul className="mt-4 space-y-2 text-[15px] text-ink-2">
-                  {r.lines.map((l) => (
-                    <li key={l} className="flex gap-2">
-                      <span className="text-ink-3">—</span>
-                      {l}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ───────────── Integrations marquee ───────────── */}
       <section className="overflow-hidden border-y border-black/5 bg-paper py-14">
         <p className="mb-8 text-center text-[15px] font-medium text-ink-2">Connects to the carriers, marketplaces and accounting you already use</p>

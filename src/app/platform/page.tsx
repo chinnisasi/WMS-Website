@@ -72,7 +72,7 @@ export default function PlatformPage() {
           { icon: 'layers', title: 'Waves and picklists', body: 'Group orders into waves by cutoff, carrier or client, and send the picks to the handheld.' },
           { icon: 'barcode', title: 'Scan-verified picking', body: 'Each pick is confirmed by scan. Short picks are re-planned on the spot from other bins.' },
           { icon: 'box', title: 'Packing', body: 'A packing bench that checks every item into the carton and prints the label when it’s right.' },
-          { icon: 'truck', title: 'Dispatch and labels', body: 'Carrier labels, manifests and tracking numbers for parcel carriers in the UK, the US and India.' },
+          { icon: 'truck', title: 'Dispatch and labels', body: 'Carrier labels, manifests and tracking numbers for the parcel carriers you ship with.' },
           { icon: 'clock', title: 'Cutoff risk', body: 'See which orders could miss the carrier’s cutoff while there’s still time to save them.' },
           { icon: 'doc', title: 'Documents that comply', body: 'Invoices, e-way bills, commercial documents and customs data generated from what actually shipped.' },
         ]}

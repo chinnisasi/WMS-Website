@@ -4,7 +4,9 @@
  * again before anything is sent.
  */
 
-export const COUNTRIES = ['United Kingdom', 'United States', 'India', 'Somewhere else'] as const;
+import { COUNTRIES } from './countries';
+
+export { COUNTRIES };
 export const SITES = ['1', '2–5', '6+'] as const;
 export const KINDS = ['A 3PL', 'A brand with its own warehouse'] as const;
 
