@@ -7,7 +7,7 @@ import { ClosingCta } from '@/components/section';
 export const metadata: Metadata = {
   alternates: { canonical: '/3pl/' },
   title: 'For 3PLs',
-  description: 'Run many clients on one floor: client stock kept apart, rate cards, metered billing, client invoices, a self-service portal with its own AI assistant — in the UK, the US and India.',
+  description: 'Run many clients on one floor: client stock kept apart, rate cards, metered billing, client invoices, a self-service portal with its own AI assistant.',
 };
 
 function InvoiceMock() {
@@ -59,7 +59,7 @@ export default function ThreePlPage() {
           { id: 'clients', label: 'Clients' },
           { id: 'billing', label: 'Billing' },
           { id: 'portal', label: 'Client portal' },
-          { id: 'global', label: 'UK, US & India' },
+          { id: 'global', label: 'Global' },
         ]}
       />
 
@@ -114,18 +114,17 @@ export default function ThreePlPage() {
       <section id="global" className="scroll-mt-12 bg-night py-24 text-white sm:py-32">
         <div className="mx-auto max-w-[1024px] px-6">
           <Reveal className="max-w-[720px]">
-            <p className="text-[17px] font-semibold text-white/60">UK, US & India</p>
+            <p className="text-[17px] font-semibold text-white/60">Global</p>
             <h2 className="mt-2 text-[40px] leading-[1.06] font-semibold tracking-[-0.025em] text-balance sm:text-[52px]">Local everywhere you operate.</h2>
             <p className="mt-4 text-[19px] leading-[1.5] text-white/65 sm:text-[21px]">
-              A UK warehouse runs on UK time, in pounds, with VAT. A US warehouse in dollars, with state sales tax and EDI. India with GST and e-way bills. Each account’s data
-              is hosted in its own region.
+              Each warehouse runs on its own time, in its own currency, with its own tax rules and address formats. Each account’s data is hosted in its own region.
             </p>
           </Reveal>
           <div className="mt-14 grid gap-4 sm:grid-cols-3">
             {[
               ['Its own clock', 'Cutoffs, shelf life and reports follow each warehouse’s time zone — through the clock changes.'],
-              ['Its own money', 'Rate cards, charges and invoices in GBP, USD or INR, rounded the local way.'],
-              ['Its own words', 'Postcode or ZIP, VAT number or EIN — and Spanish on the handheld.'],
+              ['Its own money', 'Rate cards, charges and invoices in each warehouse’s currency, rounded the local way.'],
+              ['Its own words', 'Postcode or ZIP, the local tax ID — and Spanish on the handheld.'],
             ].map(([t, b], i) => (
               <Reveal key={t} delay={i * 80} className="rounded-[24px] bg-night-2 p-7">
                 <h3 className="text-[21px] font-semibold tracking-tight">{t}</h3>
