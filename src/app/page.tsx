@@ -222,17 +222,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ───────────── Global ───────────── */}
-      <section className="bg-white py-28 sm:py-36">
-        <div className="mx-auto max-w-[1024px] px-6">
-          <Heading
-            eyebrow="Global by design"
-            title="Run warehouses anywhere."
-            lead="Each warehouse keeps its own clock, currency, address format and tax rules. Each account’s data stays in its own region."
-          />
-        </div>
-      </section>
-
       {/* ───────────── Integrations marquee ───────────── */}
       <section className="overflow-hidden border-y border-black/5 bg-paper py-14">
         <p className="mb-8 text-center text-[15px] font-medium text-ink-2">Connects to the carriers, marketplaces and accounting you already use</p>
