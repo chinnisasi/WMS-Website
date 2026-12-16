@@ -13,6 +13,7 @@ bun install
 bun run dev        # http://localhost:3005
 bun run lint
 bun run typecheck
+bun run test       # bun test — the demo request checks
 bun run build      # production build
 bun run start      # serve the build on :3005
 ```

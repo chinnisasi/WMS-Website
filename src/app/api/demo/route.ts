@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 
-import { checkDemoRequest, demoEmail } from '@/lib/demo-request';
+import { MAX_BODY_BYTES, checkDemoRequest, clientIp, createRateLimiter, demoEmail, tooManyWords, utf8Bytes } from '@/lib/demo-request';
 import { SITE } from '@/lib/site';
 
 /**
@@ -18,11 +18,16 @@ import { SITE } from '@/lib/site';
  * any address typed into it, which spammers use. The page confirms instead.
  */
 
-const MAX_BODY_BYTES = 16 * 1024;
 const FALLBACK = `Please try again, or write to ${SITE.contactEmail}.`;
+const TOO_LONG = 'That message is too long. Please shorten it.';
 
-function answer(status: number, body: { ok: boolean; problem?: string }) {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+// Story iv-1 (D20) — at most 5 requests an hour per client IP, best effort:
+// kept in this instance's memory (a cold start or another instance starts
+// afresh). No new service or setting.
+const takeRequest = createRateLimiter();
+
+function answer(status: number, body: { ok: boolean; problem?: string }, headers: Record<string, string> = {}) {
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }
 
 // Same-site posts only: a page on another site can't make our server send mail.
@@ -40,8 +45,17 @@ function sameOrigin(request: Request): boolean {
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return answer(403, { ok: false, problem: 'This form can only be sent from our website.' });
 
+  const rate = takeRequest(clientIp(request.headers), Date.now());
+  if (!rate.ok) {
+    return answer(429, { ok: false, problem: tooManyWords(SITE.contactEmail) }, { 'Retry-After': String(rate.retryAfterSeconds) });
+  }
+
+  // The cap is counted in bytes: a declared length over it is refused before
+  // the body is read, and the body read is measured in UTF-8 bytes.
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return answer(413, { ok: false, problem: TOO_LONG });
   const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) return answer(413, { ok: false, problem: 'That message is too long. Please shorten it.' });
+  if (utf8Bytes(raw) > MAX_BODY_BYTES) return answer(413, { ok: false, problem: TOO_LONG });
 
   let input: unknown;
   try {
