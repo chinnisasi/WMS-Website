@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 
-import { MAX_BODY_BYTES, checkDemoRequest, clientIp, createRateLimiter, demoEmail, tooManyWords, utf8Bytes } from '@/lib/demo-request';
+import { MAX_BODY_BYTES, checkDemoRequest, clientIp, createRateLimiter, demoEmail, readBodyCapped, tooManyWords } from '@/lib/demo-request';
 import { SITE } from '@/lib/site';
 
 /**
@@ -45,17 +45,29 @@ function sameOrigin(request: Request): boolean {
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return answer(403, { ok: false, problem: 'This form can only be sent from our website.' });
 
-  const rate = takeRequest(clientIp(request.headers), Date.now());
+  const ip = clientIp(request.headers);
+  const takenAt = Date.now();
+  const rate = takeRequest(ip, takenAt);
   if (!rate.ok) {
     return answer(429, { ok: false, problem: tooManyWords(SITE.contactEmail) }, { 'Retry-After': String(rate.retryAfterSeconds) });
   }
 
+  const response = await handle(request);
+  // A failure on our side (5xx: the mail provider, a missing key) gives the
+  // visitor's slot back — they should not run out of tries for our fault.
+  if (response.status >= 500) takeRequest.giveBack(ip, takenAt);
+  return response;
+}
+
+async function handle(request: Request): Promise<Response> {
   // The cap is counted in bytes: a declared length over it is refused before
-  // the body is read, and the body read is measured in UTF-8 bytes.
+  // the body is read, and the body is read as a stream with a running byte
+  // count, so a chunked body with no Content-Length stops at the cap too.
   const declared = Number(request.headers.get('content-length') ?? '0');
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return answer(413, { ok: false, problem: TOO_LONG });
-  const raw = await request.text();
-  if (utf8Bytes(raw) > MAX_BODY_BYTES) return answer(413, { ok: false, problem: TOO_LONG });
+  const body = await readBodyCapped(request.body, MAX_BODY_BYTES);
+  if (!body.ok) return answer(413, { ok: false, problem: TOO_LONG });
+  const raw = body.text;
 
   let input: unknown;
   try {

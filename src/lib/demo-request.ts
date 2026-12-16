@@ -154,14 +154,60 @@ export const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_MAX_KEYS = 10_000;
 
 /**
- * The client's IP: Vercel's `x-vercel-forwarded-for`, else the first entry of
- * `x-forwarded-for`, else `unknown` (every such request then shares a bucket).
+ * The client's IP, for the rate limit.
+ *
+ * - On Vercel (`VERCEL` set): Vercel's `x-vercel-forwarded-for`, else the
+ *   first entry of `x-forwarded-for` — Vercel's edge writes these itself, so
+ *   the first entry is the real client.
+ * - Anywhere else: the RIGHT-most `x-forwarded-for` entry — the one the last
+ *   proxy in front of us added. A client can put anything in the header's
+ *   left-hand entries (and send its own `x-vercel-forwarded-for`), which would
+ *   give it a fresh bucket per request.
+ * - No header: `unknown` (every such request then shares a bucket).
  */
-export function clientIp(headers: Headers): string {
-  const vercel = headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
-  if (vercel) return vercel;
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || 'unknown';
+export function clientIp(headers: Headers, env: Readonly<Record<string, string | undefined>> = process.env): string {
+  const forwarded = (headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (env.VERCEL) {
+    const vercel = headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+    if (vercel) return vercel;
+    return forwarded[0] ?? 'unknown';
+  }
+  return forwarded[forwarded.length - 1] ?? 'unknown';
+}
+
+export type BodyRead = { ok: true; text: string } | { ok: false; tooLarge: true };
+
+/**
+ * A request body read as a stream with a running byte count, stopping (and
+ * cancelling the stream) as soon as it passes `maxBytes` — a chunked body
+ * that declares no Content-Length is never buffered whole. Decoded as UTF-8
+ * the way `Request.text()` decodes it.
+ */
+export async function readBodyCapped(body: ReadableStream<Uint8Array> | null, maxBytes: number): Promise<BodyRead> {
+  if (body === null) return { ok: true, text: '' };
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      return { ok: false, tooLarge: true };
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(bytes) };
 }
 
 export type RateDecision = { ok: true } | { ok: false; retryAfterSeconds: number };
@@ -173,7 +219,19 @@ export type RateDecision = { ok: true } | { ok: false; retryAfterSeconds: number
  */
 export function createRateLimiter(limit = RATE_LIMIT, windowMs = RATE_WINDOW_MS) {
   const hits = new Map<string, number[]>();
-  return function take(key: string, now: number): RateDecision {
+  /**
+   * Hands back the slot `take(key, at)` spent — for a request that failed on
+   * our side (the mail provider down), which the visitor should not pay for.
+   */
+  function giveBack(key: string, at: number): void {
+    const recent = hits.get(key);
+    if (recent === undefined) return;
+    const index = recent.lastIndexOf(at);
+    if (index === -1) return;
+    recent.splice(index, 1);
+    if (recent.length === 0) hits.delete(key);
+  }
+  function take(key: string, now: number): RateDecision {
     const recent = (hits.get(key) ?? []).filter((at) => now - at < windowMs);
     if (recent.length >= limit) {
       hits.set(key, recent);
@@ -190,7 +248,8 @@ export function createRateLimiter(limit = RATE_LIMIT, windowMs = RATE_WINDOW_MS)
       hits.delete(first);
     }
     return { ok: true };
-  };
+  }
+  return Object.assign(take, { giveBack });
 }
 
 /** The 429's words — plain, with the address to write to instead. */
