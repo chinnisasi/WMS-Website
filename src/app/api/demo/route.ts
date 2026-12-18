@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 
-import { checkDemoRequest, demoEmail } from '@/lib/demo-request';
+import { MAX_BODY_BYTES, checkDemoRequest, clientIp, createRateLimiter, demoEmail, readBodyCapped, tooManyWords } from '@/lib/demo-request';
 import { SITE } from '@/lib/site';
 
 /**
@@ -18,11 +18,16 @@ import { SITE } from '@/lib/site';
  * any address typed into it, which spammers use. The page confirms instead.
  */
 
-const MAX_BODY_BYTES = 16 * 1024;
 const FALLBACK = `Please try again, or write to ${SITE.contactEmail}.`;
+const TOO_LONG = 'That message is too long. Please shorten it.';
 
-function answer(status: number, body: { ok: boolean; problem?: string }) {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+// Story iv-1 (D20) — at most 5 requests an hour per client IP, best effort:
+// kept in this instance's memory (a cold start or another instance starts
+// afresh). No new service or setting.
+const takeRequest = createRateLimiter();
+
+function answer(status: number, body: { ok: boolean; problem?: string }, headers: Record<string, string> = {}) {
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }
 
 // Same-site posts only: a page on another site can't make our server send mail.
@@ -40,8 +45,29 @@ function sameOrigin(request: Request): boolean {
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return answer(403, { ok: false, problem: 'This form can only be sent from our website.' });
 
-  const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) return answer(413, { ok: false, problem: 'That message is too long. Please shorten it.' });
+  const ip = clientIp(request.headers);
+  const takenAt = Date.now();
+  const rate = takeRequest(ip, takenAt);
+  if (!rate.ok) {
+    return answer(429, { ok: false, problem: tooManyWords(SITE.contactEmail) }, { 'Retry-After': String(rate.retryAfterSeconds) });
+  }
+
+  const response = await handle(request);
+  // A failure on our side (5xx: the mail provider, a missing key) gives the
+  // visitor's slot back — they should not run out of tries for our fault.
+  if (response.status >= 500) takeRequest.giveBack(ip, takenAt);
+  return response;
+}
+
+async function handle(request: Request): Promise<Response> {
+  // The cap is counted in bytes: a declared length over it is refused before
+  // the body is read, and the body is read as a stream with a running byte
+  // count, so a chunked body with no Content-Length stops at the cap too.
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return answer(413, { ok: false, problem: TOO_LONG });
+  const body = await readBodyCapped(request.body, MAX_BODY_BYTES);
+  if (!body.ok) return answer(413, { ok: false, problem: TOO_LONG });
+  const raw = body.text;
 
   let input: unknown;
   try {

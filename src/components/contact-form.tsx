@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { COUNTRIES, KINDS, LIMITS, SITES } from '@/lib/demo-request';
+import { COUNTRIES, KINDS, LIMITS, SITES, checkDemoRequest } from '@/lib/demo-request';
 import { SITE } from '@/lib/site';
 
 type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'failed'; problem: string };
@@ -19,21 +19,28 @@ export function ContactForm() {
     if (state.kind === 'sending') return;
     const f = new FormData(e.currentTarget);
     const get = (k: string) => String(f.get(k) ?? '').trim();
+    const typed = {
+      name: get('name'),
+      company: get('company'),
+      email: get('email'),
+      country: get('country'),
+      sites: get('sites'),
+      kind: get('kind'),
+      message: get('message'),
+    };
+    // Story iv-1 (D20) — the same check the server runs, here first: a problem
+    // is shown at once, with the same words, and nothing is sent.
+    const checked = checkDemoRequest(typed);
+    if (!checked.ok) {
+      setState({ kind: 'failed', problem: checked.problem });
+      return;
+    }
     setState({ kind: 'sending' });
     try {
       const res = await fetch('/api/demo/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: get('name'),
-          company: get('company'),
-          email: get('email'),
-          country: get('country'),
-          sites: get('sites'),
-          kind: get('kind'),
-          message: get('message'),
-          website: get('website'),
-        }),
+        body: JSON.stringify({ ...checked.request, website: get('website') }),
       });
       const body = (await res.json().catch(() => null)) as { ok?: boolean; problem?: string } | null;
       if (res.ok && body?.ok) setState({ kind: 'sent' });
